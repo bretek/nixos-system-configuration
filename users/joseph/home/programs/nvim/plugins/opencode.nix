@@ -2,6 +2,7 @@
 {
   home.packages = [
     pkgs.opencode
+    pkgs.gitea-mcp-server
   ];
   programs.nixvim = {
     plugins = {
