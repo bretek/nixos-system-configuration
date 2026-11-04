@@ -51,6 +51,8 @@
       color21 = "#${config.colorScheme.palette.base06}";
 
       confirm_os_window_close = 0;
+      remember_window_size = "no";
+
     };
   };
 }
