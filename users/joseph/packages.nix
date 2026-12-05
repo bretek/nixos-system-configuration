@@ -8,6 +8,7 @@
     inkscape
     mixxx
     nemo
+    orca-slicer
     rquickshare
   ];
 }
