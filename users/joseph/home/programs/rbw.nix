@@ -7,7 +7,7 @@
     enable = true;
     settings = {
       email = config.user-options.bitwardenEmail;
-      pinentry = pkgs.wayprompt;
+      pinentry = pkgs.pinentry-dmenu;
     };
   };
 }

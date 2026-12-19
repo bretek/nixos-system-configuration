@@ -20,7 +20,7 @@ in
     calf
     distrho-ports
     dragonfly-reverb
-    eq10q
+    # eq10q
     (pkgs.callPackage ./fabla.nix { })
     fil-plugins
     geonkick

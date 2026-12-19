@@ -4,6 +4,10 @@
   osConfig,
   ...
 }:
+let
+  inherit (lib.generators) mkLuaInline;
+  monitorParts = lib.splitString ", " osConfig.system-options.monitors;
+in
 {
   imports = [
     ./dunst.nix
@@ -19,16 +23,12 @@
 
   qt = {
     enable = true;
-    platformTheme.name = "gtk";
-    style = {
-      name = "gtk2";
-      package = pkgs.vimix-gtk-themes;
-    };
+    platformTheme.name = "gtk3";
   };
   gtk = {
     enable = true;
-    theme.name = "Vimix-dark-doder";
-    theme.package = pkgs.vimix-gtk-themes;
+    theme.name = "Orchis-Dark";
+    theme.package = pkgs.orchis-theme;
     iconTheme = {
       name = "Vimix";
       package = pkgs.vimix-icon-theme;
@@ -48,7 +48,7 @@
     enable = true;
     settings = {
       "org/gnome/desktop/interface" = {
-        gtk-theme = "Vimix-dark-doder";
+        gtk-theme = "Orchis-Dark";
         color-scheme = "prefer-dark";
       };
     };
@@ -56,7 +56,7 @@
 
   wayland.windowManager.hyprland = {
     enable = true;
-    configType = "hyprlang";
+    configType = "lua";
     xwayland.enable = true;
 
     plugins = [
@@ -65,202 +65,217 @@
 
     systemd.enable = false;
     settings = {
-      "$mainMod" = "SUPER";
-      "$terminal" = "kitty";
+      mainMod = {
+        _var = "SUPER";
+      };
+      terminal = {
+        _var = "kitty";
+      };
 
-      monitor = [
-        osConfig.system-options.monitors
-      ];
+      monitor = {
+        output = builtins.elemAt monitorParts 0;
+        mode = builtins.elemAt monitorParts 1;
+        position = builtins.elemAt monitorParts 2;
+        scale = builtins.elemAt monitorParts 3;
+      };
 
-      device = [
-        {
-          name = "at-translated-set-2-keyboard";
-          kb_layout = "gb,gb";
+      device = {
+        name = "at-translated-set-2-keyboard";
+        kb_layout = "gb,gb";
+        kb_variant = ",colemak";
+      };
+
+      config = {
+        input = {
+          kb_layout = "us,us";
           kb_variant = ",colemak";
+          kb_options = "caps:backspace";
+          repeat_delay = 250;
+          repeat_rate = 30;
+
+          touchpad = {
+            disable_while_typing = true;
+            natural_scroll = true;
+            clickfinger_behavior = false;
+            middle_button_emulation = false;
+            tap_to_click = true;
+            drag_lock = false;
+          };
+        };
+
+        general = {
+          layout = "dwindle";
+          resize_on_border = true;
+        };
+
+        dwindle = {
+          preserve_split = true;
+        };
+
+        misc = {
+          disable_hyprland_logo = true;
+          disable_splash_rendering = true;
+          mouse_move_enables_dpms = true;
+          key_press_enables_dpms = true;
+          vrr = 1;
+          initial_workspace_tracking = 0;
+          middle_click_paste = false;
+          enable_anr_dialog = true; # Application not Responding (ANR)
+          anr_missed_pings = 15; # ANR Threshold default 1 is too low
+        };
+
+        binds = {
+          workspace_back_and_forth = true;
+          allow_workspace_cycles = true;
+        };
+
+        xwayland = {
+          enabled = true;
+        };
+
+        plugin = {
+          hyprbars = {
+            bar_height = 40;
+            bar_text_size = 15;
+            "hyprbars-button" = [
+              "rgb(ff605c), 20, , hyprctl dispatch 'hl.dsp.window.close()'"
+              "rgb(ffbd44), 20, , hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = \"maximized\", action = \"toggle\" })'"
+            ];
+          };
+        };
+
+        cursor = {
+          no_hardware_cursors = 2; # change to 1 if want to disable
+          enable_hyprcursor = true;
+          warp_on_change_workspace = 2;
+          no_warps = true;
+        };
+      };
+
+      gesture = {
+        fingers = 3;
+        direction = "horizontal";
+        action = "workspace";
+      };
+
+      workspace_rule = [
+        {
+          workspace = "w[t1]";
+          gaps_out = 0;
+        }
+        {
+          workspace = "w[t1]";
+          no_border = true;
         }
       ];
 
-      input = {
-        kb_layout = "us,us";
-        kb_variant = ",colemak";
-        kb_options = "caps:backspace";
-        repeat_delay = "250";
-        repeat_rate = "30";
-
-        touchpad = {
-          disable_while_typing = true;
-          natural_scroll = true;
-          clickfinger_behavior = false;
-          middle_button_emulation = false;
-          tap-to-click = true;
-          drag_lock = false;
-        };
-      };
-
-      gestures = {
-        workspace_swipe_distance = 500;
-        workspace_swipe_invert = true;
-        workspace_swipe_min_speed_to_force = 30;
-        workspace_swipe_cancel_ratio = 0.5;
-        workspace_swipe_create_new = true;
-        workspace_swipe_forever = true;
-      };
-
-      general = {
-        layout = "dwindle";
-        resize_on_border = true;
-      };
-
-      dwindle = {
-        preserve_split = true;
-      };
-
-      workspace = [
-        "w[t1], gapsout:0"
-        "w[t1], border:0"
-      ];
-
-      misc = {
-        disable_hyprland_logo = true;
-        disable_splash_rendering = true;
-        mouse_move_enables_dpms = true;
-        key_press_enables_dpms = true;
-        vrr = 1;
-        initial_workspace_tracking = 0;
-        middle_click_paste = false;
-        enable_anr_dialog = true; # Application not Responding (ANR)
-        anr_missed_pings = 15; # ANR Threshold default 1 is too low
-      };
-
-      binds = {
-        workspace_back_and_forth = true;
-        allow_workspace_cycles = true;
-      };
-
-      xwayland = {
-        enabled = true;
-      };
-
-      plugin = {
-        hyprbars = {
-          bar_height = 40;
-          bar_text_size = 15;
-          "hyprbars-button" = [
-            "rgb(ff605c), 20, , hyprctl dispatch killactive"
-            "rgb(ffbd44), 20, , hyprctl dispatch fullscreen 1"
+      on = [
+        {
+          _args = [
+            "hyprland.start"
+            (mkLuaInline ''
+              function()
+                hl.exec_cmd("${lib.getExe pkgs.hypridle}")
+                hl.exec_cmd("${lib.getExe pkgs.waybar}")
+                hl.exec_cmd("${lib.getExe pkgs.dunst}")
+                hl.exec_cmd("${lib.getExe pkgs.wayland-pipewire-idle-inhibit}")
+                hl.exec_cmd("wl-paste --type text --watch ${lib.getExe pkgs.cliphist} store")
+                hl.exec_cmd("wl-paste --type image --watch ${lib.getExe pkgs.cliphist} store")
+              end
+            '')
           ];
-        };
-      };
-
-      cursor = {
-        no_hardware_cursors = 2; # change to 1 if want to disable
-        enable_hyprcursor = true;
-        warp_on_change_workspace = 2;
-        no_warps = true;
-      };
-
-      exec-once = [
-        "${lib.getExe pkgs.hypridle}"
-        "${lib.getExe pkgs.waybar}"
-        "${lib.getExe pkgs.dunst}"
-        "${lib.getExe pkgs.wayland-pipewire-idle-inhibit}"
-        "wl-paste --type text --watch ${lib.getExe pkgs.cliphist} store"
-        "wl-paste --type image --watch ${lib.getExe pkgs.cliphist} store"
+        }
       ];
 
       bind = [
         # Session
-        "CTRL ALT, Delete, exec, hyprctl dispatch exit 0"
-        "$mainMod ALT, Q, killactive"
-        "$mainMod, L, exec, loginctl lock-session"
-        "$mainMod, Backspace, exec, ${./scripts/Wlogout.sh}"
+        { _args = [ "CTRL + ALT + Delete" (mkLuaInline "hl.dsp.exit()") ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + ALT + Q"'') (mkLuaInline "hl.dsp.window.close()") ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + L"'') (mkLuaInline ''hl.dsp.exec_cmd("loginctl lock-session")'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + Backspace"'') (mkLuaInline ''hl.dsp.exec_cmd("${./scripts/Wlogout.sh}")'') ]; }
 
         # Programs
-        "$mainMod, RETURN, exec, $terminal"
-        "$mainMod, D, exec, rofi -show drun"
-        "$mainMod ALT, E, exec, rofi -show emoji"
-        "$mainMod ALT, N, exec, rofi-network-manager"
-        "$mainMod ALT, V, exec, ${./scripts/RofiVpn.sh}"
-        "$mainMod ALT, B, exec, rofi-bluetooth"
-        "$mainMod ALT, P, exec, rofi-rbw"
-        "$mainMod ALT, K, exec, hyprctl switchxkblayout at-translated-set-2-keyboard next"
-        "$mainMod, S, exec, ${./scripts/RofiSearch.sh}" # TODO script
-        "$mainMod ALT, H, exec, ${./scripts/RofiKeyBinds.sh}"
-        "$mainMod, V, exec, ${./scripts/ClipManager.sh}"
-        "$mainMod, M, exec, wl-kbptr"
-        "$mainMod ALT, S, exec, ${./scripts/Screenshot.sh}"
-        "$mainMod ALT, R, exec, ${./scripts/ScreenRecord.sh}"
+        { _args = [ (mkLuaInline ''mainMod .. " + RETURN"'') (mkLuaInline "hl.dsp.exec_cmd(terminal)") ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + D"'') (mkLuaInline ''hl.dsp.exec_cmd("rofi -show drun")'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + ALT + E"'') (mkLuaInline ''hl.dsp.exec_cmd("rofi -show emoji")'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + ALT + N"'') (mkLuaInline ''hl.dsp.exec_cmd("rofi-network-manager")'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + ALT + V"'') (mkLuaInline ''hl.dsp.exec_cmd("${./scripts/RofiVpn.sh}")'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + ALT + B"'') (mkLuaInline ''hl.dsp.exec_cmd("rofi-bluetooth")'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + ALT + P"'') (mkLuaInline ''hl.dsp.exec_cmd("rofi-rbw")'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + ALT + K"'') (mkLuaInline ''hl.dsp.exec_cmd("hyprctl switchxkblayout at-translated-set-2-keyboard next")'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + S"'') (mkLuaInline ''hl.dsp.exec_cmd("${./scripts/RofiSearch.sh}")'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + ALT + H"'') (mkLuaInline ''hl.dsp.exec_cmd("${./scripts/RofiKeyBinds.sh}")'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + V"'') (mkLuaInline ''hl.dsp.exec_cmd("${./scripts/ClipManager.sh}")'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + M"'') (mkLuaInline ''hl.dsp.exec_cmd("wl-kbptr")'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + ALT + S"'') (mkLuaInline ''hl.dsp.exec_cmd("${./scripts/Screenshot.sh}")'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + ALT + R"'') (mkLuaInline ''hl.dsp.exec_cmd("${./scripts/ScreenRecord.sh}")'') ]; }
 
         # Windowing
-        "$mainMod, SPACE, togglefloating"
-        "$mainMod ALT, F, fullscreen"
-        "ALT, tab, cyclenext"
-        "ALT, tab, bringactivetotop"
+        { _args = [ (mkLuaInline ''mainMod .. " + SPACE"'') (mkLuaInline "hl.dsp.window.float({ action = \"toggle\" })") ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + ALT + F"'') (mkLuaInline "hl.dsp.window.fullscreen({ mode = \"fullscreen\" })") ]; }
+        { _args = [ "ALT + tab" (mkLuaInline ''function() hl.dispatch(hl.dsp.window.cycle_next({})) hl.dispatch(hl.dsp.window.bring_to_top()) end'') ]; }
 
-        "$mainMod SHIFT, I, layoutmsg, togglesplit"
-        "$mainMod SHIFT, T, pseudo"
+        { _args = [ (mkLuaInline ''mainMod .. " + SHIFT + I"'') (mkLuaInline "hl.dsp.layout(\"togglesplit\")") ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + SHIFT + T"'') (mkLuaInline "hl.dsp.window.pseudo()") ]; }
 
         # Navigation
-        "$mainMod, LEFT, movefocus, l"
-        "$mainMod, RIGHT, movefocus, r"
-        "$mainMod, UP, movefocus, u"
-        "$mainMod, DOWN, movefocus, d"
+        { _args = [ (mkLuaInline ''mainMod .. " + LEFT"'') (mkLuaInline ''hl.dsp.focus({ direction = "left" })'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + RIGHT"'') (mkLuaInline ''hl.dsp.focus({ direction = "right" })'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + UP"'') (mkLuaInline ''hl.dsp.focus({ direction = "up" })'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + DOWN"'') (mkLuaInline ''hl.dsp.focus({ direction = "down" })'') ]; }
 
-        "$mainMod CTRL, LEFT, movewindow, l"
-        "$mainMod CTRL, RIGHT, movewindow, r"
-        "$mainMod CTRL, UP, movewindow, u"
-        "$mainMod CTRL, DOWN, movewindow, d"
+        { _args = [ (mkLuaInline ''mainMod .. " + CTRL + LEFT"'') (mkLuaInline ''hl.dsp.window.move({ direction = "left" })'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + CTRL + RIGHT"'') (mkLuaInline ''hl.dsp.window.move({ direction = "right" })'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + CTRL + UP"'') (mkLuaInline ''hl.dsp.window.move({ direction = "up" })'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + CTRL + DOWN"'') (mkLuaInline ''hl.dsp.window.move({ direction = "down" })'') ]; }
 
-        "$mainMod ALT, LEFT, swapwindow, l"
-        "$mainMod ALT, RIGHT, swapwindow, r"
-        "$mainMod ALT, UP, swapwindow, u"
-        "$mainMod ALT, DOWN, swapwindow, d"
+        { _args = [ (mkLuaInline ''mainMod .. " + ALT + LEFT"'') (mkLuaInline ''hl.dsp.window.swap({ direction = "left" })'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + ALT + RIGHT"'') (mkLuaInline ''hl.dsp.window.swap({ direction = "right" })'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + ALT + UP"'') (mkLuaInline ''hl.dsp.window.swap({ direction = "up" })'') ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + ALT + DOWN"'') (mkLuaInline ''hl.dsp.window.swap({ direction = "down" })'') ]; }
 
-        "$mainMod, 1, workspace, 1"
-        "$mainMod, 2, workspace, 2"
-        "$mainMod, 3, workspace, 3"
-        "$mainMod, 4, workspace, 4"
-        "$mainMod, 5, workspace, 5"
+        { _args = [ (mkLuaInline ''mainMod .. " + 1"'') (mkLuaInline "hl.dsp.focus({ workspace = 1 })") ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + 2"'') (mkLuaInline "hl.dsp.focus({ workspace = 2 })") ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + 3"'') (mkLuaInline "hl.dsp.focus({ workspace = 3 })") ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + 4"'') (mkLuaInline "hl.dsp.focus({ workspace = 4 })") ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + 5"'') (mkLuaInline "hl.dsp.focus({ workspace = 5 })") ]; }
 
-        "$mainMod SHIFT, 1, movetoworkspace, 1"
-        "$mainMod SHIFT, 2, movetoworkspace, 2"
-        "$mainMod SHIFT, 3, movetoworkspace, 3"
-        "$mainMod SHIFT, 4, movetoworkspace, 4"
-        "$mainMod SHIFT, 5, movetoworkspace, 5"
+        { _args = [ (mkLuaInline ''mainMod .. " + SHIFT + 1"'') (mkLuaInline "hl.dsp.window.move({ workspace = 1 })") ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + SHIFT + 2"'') (mkLuaInline "hl.dsp.window.move({ workspace = 2 })") ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + SHIFT + 3"'') (mkLuaInline "hl.dsp.window.move({ workspace = 3 })") ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + SHIFT + 4"'') (mkLuaInline "hl.dsp.window.move({ workspace = 4 })") ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + SHIFT + 5"'') (mkLuaInline "hl.dsp.window.move({ workspace = 5 })") ]; }
+
+        # Mouse
+        { _args = [ (mkLuaInline ''mainMod .. " + mouse:272"'') (mkLuaInline "hl.dsp.window.drag()") { mouse = true; } ]; }
+
+        # Resize (repeating)
+        { _args = [ (mkLuaInline ''mainMod .. " + SHIFT + LEFT"'') (mkLuaInline "hl.dsp.window.resize({ x = -50, y = 0, relative = true })") { repeating = true; } ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + SHIFT + RIGHT"'') (mkLuaInline "hl.dsp.window.resize({ x = 50, y = 0, relative = true })") { repeating = true; } ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + SHIFT + UP"'') (mkLuaInline "hl.dsp.window.resize({ x = 0, y = -50, relative = true })") { repeating = true; } ]; }
+        { _args = [ (mkLuaInline ''mainMod .. " + SHIFT + DOWN"'') (mkLuaInline "hl.dsp.window.resize({ x = 0, y = 50, relative = true })") { repeating = true; } ]; }
+        { _args = [ "XF86MonBrightnessUp" (mkLuaInline ''hl.dsp.exec_cmd("brillo -q -A 5")'') { repeating = true; } ]; }
+        { _args = [ "XF86MonBrightnessDown" (mkLuaInline ''hl.dsp.exec_cmd("brillo -q -U 5")'') { repeating = true; } ]; }
+
+        # Volume (locked + repeating)
+        { _args = [ "XF86AudioRaiseVolume" (mkLuaInline ''hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_SINK@ 0.05+")'') { locked = true; repeating = true; } ]; }
+        { _args = [ "XF86AudioLowerVolume" (mkLuaInline ''hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_SINK@ 0.05-")'') { locked = true; repeating = true; } ]; }
+
+        # Media (locked)
+        { _args = [ "XF86AudioMicMute" (mkLuaInline ''hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle")'') { locked = true; } ]; }
+        { _args = [ "XF86AudioMute" (mkLuaInline ''hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")'') { locked = true; } ]; }
+        { _args = [ "XF86AudioPlay" (mkLuaInline ''hl.dsp.exec_cmd("playerctl play-pause")'') { locked = true; } ]; }
+        { _args = [ "XF86AudioNext" (mkLuaInline ''hl.dsp.exec_cmd("playerctl next")'') { locked = true; } ]; }
+        { _args = [ "XF86AudioPrev" (mkLuaInline ''hl.dsp.exec_cmd("playerctl previous")'') { locked = true; } ]; }
       ];
 
-      bindm = [
-        "$mainMod, mouse:272, movewindow"
-      ];
-
-      binde = [
-        "$mainMod SHIFT, LEFT, resizeactive,-50 0"
-        "$mainMod SHIFT, RIGHT, resizeactive,50 0"
-        "$mainMod SHIFT, UP, resizeactive,0 -50"
-        "$mainMod SHIFT, DOWN, resizeactive,0 50"
-        ",XF86MonBrightnessUp, exec, brillo -q -A 5"
-        ",XF86MonBrightnessDown, exec, brillo -q -U 5"
-      ];
-
-      bindle = [
-        ",XF86AudioRaiseVolume, exec, wpctl set-volume @DEFAULT_SINK@ 0.05+"
-        ",XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_SINK@ 0.05-"
-      ];
-      bindl = [
-        ",XF86AudioMicMute, exec, wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
-        ",XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-        ",XF86AudioPlay, exec, playerctl play-pause"
-        ",XF86AudioNext, exec, playerctl next"
-        ",XF86AudioPrev, exec, playerctl previous"
-      ];
-
-      windowrule = [
-        "match:float false, hyprbars:no_bar true"
-      ];
-
-      #windowrulev2 = [
-      #  "idleinhibit fullscreen, fullscreen:1"
-      #];
+      window_rule = {
+        name = "no-bars-on-floating";
+        match = {
+          float = false;
+        };
+        "hyprbars:no_bar" = true;
+      };
 
       env = [
         # /* ---- 💫 https://github.com/JaKooLit 💫 ---- */  #
@@ -270,47 +285,41 @@
 
         # environment-variables
         # Toolkit Backend Variables
-        "GDK_BACKEND,wayland,x11,*"
-        "QT_QPA_PLATFORM,wayland;xcb"
-        "CLUTTER_BACKEND,wayland"
+        { _args = [ "GDK_BACKEND" "wayland,x11,*" ]; }
+        { _args = [ "QT_QPA_PLATFORM" "wayland;xcb" ]; }
+        { _args = [ "CLUTTER_BACKEND" "wayland" ]; }
 
         #Run SDL2 applications on Wayland.
         #Remove or set to x11 if games that provide older versions of SDL cause compatibility issues
-        "SDL_VIDEODRIVER,wayland"
+        { _args = [ "SDL_VIDEODRIVER" "wayland" ]; }
 
         # xdg Specifications
-        "XDG_CURRENT_DESKTOP,Hyprland"
-        "XDG_SESSION_DESKTOP,Hyprland"
-        "XDG_SESSION_TYPE,wayland"
+        { _args = [ "XDG_CURRENT_DESKTOP" "Hyprland" ]; }
+        { _args = [ "XDG_SESSION_DESKTOP" "Hyprland" ]; }
+        { _args = [ "XDG_SESSION_TYPE" "wayland" ]; }
 
         # QT Variables
-        "QT_AUTO_SCREEN_SCALE_FACTOR,1"
-        "QT_WAYLAND_DISABLE_WINDOWDECORATION,1"
-        "QT_QPA_PLATFORMTHEME,qt5ct"
-        "QT_QPA_PLATFORMTHEME,qt6ct"
+        { _args = [ "QT_AUTO_SCREEN_SCALE_FACTOR" "1" ]; }
+        { _args = [ "QT_WAYLAND_DISABLE_WINDOWDECORATION" "1" ]; }
+        { _args = [ "QT_QPA_PLATFORMTHEME" "qt5ct" ]; }
+        { _args = [ "QT_QPA_PLATFORMTHEME" "qt6ct" ]; }
 
         # hyprland-qt-support
-        "QT_QUICK_CONTROLS_STYLE,org.hyprland.style"
+        { _args = [ "QT_QUICK_CONTROLS_STYLE" "org.hyprland.style" ]; }
 
         # xwayland apps scale fix (useful if you are use monitor scaling).
         # Set same value if you use scaling in Monitors.conf
         # 1 is 100% 1.5 is 150%
         # see https://wiki.hyprland.org/Configuring/XWayland/
-        "GDK_SCALE,1"
-        "QT_SCALE_FACTOR,1"
-
-        # Bibata-Modern-Ice-Cursor
-        # NOTE! You must have the hyprcursor version to activate this.
-        # https://wiki.hyprland.org/Hypr-Ecosystem/hyprcursor/
-        #"HYPRCURSOR_THEME,Bibata-Modern-Ice
-        #"HYPRCURSOR_SIZE,24
+        { _args = [ "GDK_SCALE" "1" ]; }
+        { _args = [ "QT_SCALE_FACTOR" "1" ]; }
 
         # firefox
-        "MOZ_ENABLE_WAYLAND,1"
+        { _args = [ "MOZ_ENABLE_WAYLAND" "1" ]; }
 
         # electron >28 apps (may help) ##
         # https://www.electronjs.org/docs/latest/api/environment-variables
-        "ELECTRON_OZONE_PLATFORM_HINT,auto"
+        { _args = [ "ELECTRON_OZONE_PLATFORM_HINT" "auto" ]; }
       ];
     };
   };

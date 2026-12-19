@@ -3,6 +3,7 @@
   environment.systemPackages = with pkgs; [
     brillo
     cliphist
+    # wayprompt
     dunst
     grimblast
     hypridle
@@ -11,12 +12,12 @@
     hyprshutdown
     hyprtoolkit
     libnotify
+    pinentry-dmenu
     playerctl
     rofi
     swayimg
     waybar
     wayland-pipewire-idle-inhibit
-    wayprompt
     wdisplays
     wf-recorder
     wl-clipboard

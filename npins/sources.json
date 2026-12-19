@@ -9,9 +9,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "5e5b88a0c8e56f291a108c2fe9934054d9745b2e",
-      "url": "https://github.com/ryantm/agenix/archive/5e5b88a0c8e56f291a108c2fe9934054d9745b2e.tar.gz",
-      "hash": "sha256-8tKjSQajD3mUND1GaAuaWTcuyUpgcGsh5V+l4ibzC7U="
+      "revision": "60b6a60f2503f93d131b74c2f7f8600dc6ffbb28",
+      "url": "https://github.com/ryantm/agenix/archive/60b6a60f2503f93d131b74c2f7f8600dc6ffbb28.tar.gz",
+      "hash": "sha256-yPlK2RCDORlzdflKxIudPZ1fspEGTvHxrdUl54R1mOk="
     },
     "base16-schemes": {
       "type": "Git",
@@ -33,11 +33,11 @@
         "owner": "nix-community",
         "repo": "home-manager"
       },
-      "branch": "release-26.05",
+      "branch": "release-26.11",
       "submodules": false,
-      "revision": "24f2190587513b9c2f73db112a17844ae912d965",
-      "url": "https://github.com/nix-community/home-manager/archive/24f2190587513b9c2f73db112a17844ae912d965.tar.gz",
-      "hash": "sha256-199i7ubVSXTMl+0AAlL7cVCXSjcI+jWByMcimYjeMX0="
+      "revision": "5d530c2d34fbaeb586fa426147423f66966a2048",
+      "url": "https://github.com/nix-community/home-manager/archive/5d530c2d34fbaeb586fa426147423f66966a2048.tar.gz",
+      "hash": "sha256-cZPEolQTyWfSDkPBiGabnE3dWw7KsWiCX39c8V3HKvk="
     },
     "lanzaboote": {
       "type": "GitRelease",
@@ -75,11 +75,11 @@
         "owner": "NixOS",
         "repo": "nixpkgs"
       },
-      "branch": "nixos-26.05",
+      "branch": "nixos-26.11",
       "submodules": false,
-      "revision": "7dcdd87373d72e7a2173e4db02e20d3d7f495cfd",
-      "url": "https://github.com/NixOS/nixpkgs/archive/7dcdd87373d72e7a2173e4db02e20d3d7f495cfd.tar.gz",
-      "hash": "sha256-tItrb9M8eYA6WhFgmT9tpGKueri3+wRuVA952o/2xSU="
+      "revision": "d33083e70a19ddc785e800fe616d5458c4651efb",
+      "url": "https://github.com/NixOS/nixpkgs/archive/d33083e70a19ddc785e800fe616d5458c4651efb.tar.gz",
+      "hash": "sha256-L+QR2/Mrnz3s/osFfYnHwhWvRuLm4gRwi0CdcWtnN8Y="
     },
     "nixvim": {
       "type": "Git",
@@ -88,11 +88,11 @@
         "owner": "nix-community",
         "repo": "nixvim"
       },
-      "branch": "nixos-26.05",
+      "branch": "nixos-26.11",
       "submodules": false,
-      "revision": "4836e77b1798cd42e2de28593bec4c1788da08f5",
-      "url": "https://github.com/nix-community/nixvim/archive/4836e77b1798cd42e2de28593bec4c1788da08f5.tar.gz",
-      "hash": "sha256-9oBHyJtUyunZL+6v0Ub8Y759cXcejQiTHpXtGcx5RLs="
+      "revision": "ab37930d067069ce5ae18d656a5b4a6d0633e207",
+      "url": "https://github.com/nix-community/nixvim/archive/ab37930d067069ce5ae18d656a5b4a6d0633e207.tar.gz",
+      "hash": "sha256-HmyZv0gA+w9Du7Ki9pIEyZxY95Zk/Ps9loizCNszQ+8="
     }
   },
   "version": 7

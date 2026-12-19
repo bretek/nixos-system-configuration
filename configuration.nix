@@ -27,7 +27,7 @@ in
 
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
-  boot.initrd.systemd.enable = true;
+  # boot.initrd.systemd.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
   boot.kernelPackages = config.system-options.kernelVersion;
 

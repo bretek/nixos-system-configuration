@@ -1,6 +1,4 @@
 { ... }:
 {
-  imports = [
-    ./hyprtoolkit.nix
-  ];
+  imports = [ ];
 }
